@@ -1,0 +1,789 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.45cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks,colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+
+\title{\textbf{Vector Tomaszewski Inequalities, Exact Small-\texorpdfstring{$n$}{n} Extremals, and Moment Geometry of Rademacher Quadratic Chaos}}
+
+\author{Llu\'{i}s Eriksson\thanks{Independent researcher, Eriksson Lab. Machine-checked Lean~4.36.0 proofs and zero-float exact rational verification scripts are available in the companion repository \url{https://github.com/lluiseriksson/vector-tomaszewski-rademacher-chaos}.}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate the vector and Hilbert-space extensions of Tomaszewski's problem and the complementary Hitczenko--Kwapie\'{n} anti-concentration problem for Rademacher sums of deterministic vectors $v_1,\dots,v_n \in \R^d$ normalized by $\sum_{i=1}^n \|v_i\|_2^2 = 1$, or equivalently Hutchinson's trace estimator $\eps^T G \eps$ for positive semidefinite matrices $G \succeq 0$ of rank at most $d$:
+\[
+  p_d := \inf_{\substack{\rank(G)\le d \\ G\succeq 0,\, \Tr G = 1}} \P(\eps^T G \eps \le 1),
+  \qquad
+  q_d := \inf_{\substack{\rank(G)\le d \\ G\succeq 0,\, \Tr G = 1}} \P(\eps^T G \eps \ge 1).
+\]
+While the scalar constants $p_1 = 1/2$ (Keller--Klein, 2022) and $q_1 = 7/32$ (Hollom--Portier, 2023) are completely settled, the higher-dimensional and Hilbert-space regimes ($d \ge 2$ and $d = \infty$) remain open. We establish five main results:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Hilbert-space equivalence and finite-rank separation.} Diagonal shift-invariance proves $p_\infty(n) = q_\infty(n)$ for all $n \ge 2$ and $p_\infty = q_\infty$. In contrast, an explicit $5\times 5$ zero-diagonal integer matrix $A_5$ yields $\P(\eps^T A_5 \eps \le 0) = 3/16 < 7/32 < 1/4$, whose two minimal positive semidefinite shifts simultaneously prove $p_4 \le 3/16$ (rank~$4$) and $q_2 \le 3/16 < 7/32 = q_1$ (rank~$2$, realized by five explicit planar vectors), demonstrating that both $p_d$ and $q_d$ drop strictly at dimension $d=2$.
+  \item \textbf{Exact small-$n$ resolution for all $n \le 6$.} We prove $p_\infty(1)=1$, $p_\infty(2)=1/2$, $p_\infty(3)=p_\infty(4)=1/4$, and $p_\infty(5)=p_\infty(6)=3/16$ (and symmetrically for $q_\infty(n)$). The cases $n=5,6$ follow simultaneously from a computer-free, six-line finite-geometry parity proof using the 15 strength-2 orthogonal subspaces of dual weight type $(3,3,4)$ in $\F_2^5$.
+  \item \textbf{Sharp rank-$d$ negative skewness.} For every $d \ge 1$, $n \ge 1$, and non-diagonal $G \succeq 0$ of rank at most $d$, the skewness of $X = \eps^T G \eps - \Tr G$ satisfies
+  \[
+    \frac{\E[X^3]}{(\E[X^2])^{3/2}} \ge -\sqrt{8}\,\frac{d-1}{\sqrt{d(d+1)}},
+  \]
+  with exact equality at the regular $d$-simplex for every $d \ge 1$.
+  \item \textbf{Fourth-moment kurtosis refinement and all-dimension rank-$d$ lower bounds.} Starting from an exact closed-form identity for $\E[X^4]$ and a self-contained calculus-free proof of the classical quartic Markov--Stieltjes bound $\P(Y \ge 0) \ge B(s,\kappa) \ge \frac{2\sqrt{3}-3}{\E[Y^4]}$ (which yields the known dimension-free baseline $p_\infty = q_\infty \ge \frac{2\sqrt{3}-3}{15} \approx 0.030940$ from the semidefinite-relaxation literature~\cite{HeLuoNieZhang2008}), we combine our sharp spectral-norm kurtosis refinement with Theorem~3 to establish a strictly stronger closed-form rank-dependent lower bound law
+  \[
+    p_d \ge L_d := \frac{(d+1)^2(2\sqrt{3}-3)}{15 d^2 + 6 d + 15} \qquad (\forall\, d \ge 2,\ \forall\, n \ge 1),
+  \]
+  which surpasses the $0.030940$ baseline for every finite $d \ge 2$ (reaching $p_2 \ge \frac{3(2\sqrt{3}-3)}{29} \approx 0.048010$, $+55\%$, in the plane) and surpasses our Hilbert-space bound $0.031936$ below for all $2 \le d \le 49$.
+  \item \textbf{Spectral-diagonal self-Gaussianization.} Any zero-diagonal matrix $A$ with $\|A\|_F = 1$ and top eigenpair $(\mu_1, u_1)$ ($|\mu_1| = \lambda_1$) satisfies $\sum_{i=1}^n u_{1,i}^4 \le (1-\lambda_1^2)/\lambda_1^2$ and $\operatorname{Var}(W) = 2(1-\lambda_1^2 - \lambda_1^2 \sum_i u_{1,i}^4)$, forcing the leading linear form $u_1^T \eps$ to self-Gaussianize as $\lambda_1 \to 1$. An exact AM--GM cancellation with Shevtsova's non-i.i.d.\ Berry--Esseen theorem ($C_{\mathrm{BE}} = 0.56$) unconditionally lifts the Hilbert-space lower bound to $p_\infty = q_\infty \ge 0.031936$.
+\end{enumerate}
+All core algebraic, spectral, combinatorial, and rational-certificate statements (31 theorems in total) are machine-checked in standalone pure-\texttt{Init} Lean~4.36.0 with zero \texttt{sorry} and zero external axioms, alongside an AST-audited zero-float exact rational Python suite.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $\eps = (\eps_1, \dots, \eps_n) \in \{-1, +1\}^n$ be a vector of independent uniform Rademacher random variables ($\P(\eps_i = \pm 1) = 1/2$). In 1986, Tomaszewski~\cite{Tomaszewski1986} conjectured that for every $n \ge 1$ and every real vector $a = (a_1,\dots,a_n) \in \R^n$ with $\sum_{i=1}^n a_i^2 = 1$,
+\[
+  \P\!\left(\left|\sum_{i=1}^n \eps_i a_i\right| \le 1\right) \ge \frac{1}{2}.
+\]
+After more than three decades of partial bounds~\cite{HolzmanKleitman1992,BenTalNemirovskiRoos2002,BoppanaHolzman2017,KellerKlein2022}, Tomaszewski's conjecture was proved in full by Keller and Klein~\cite{KellerKlein2022}. In the opposite direction, Hitczenko and Kwapie\'{n}~\cite{HitczenkoKwapien1994} and Oleszkiewicz~\cite{Oleszkiewicz1996} studied the complementary upper-tail probability $\P(|\sum_{i=1}^n \eps_i a_i| \ge 1)$, whose exact sharp infimum $7/32$ (attained at $a = (1,\dots,1)/\sqrt{6}$ or $(2,1,1,1,1,1)/\sqrt{9}$) was recently resolved by Hollom and Portier~\cite{HollomPortier2023}.
+
+Both problems admit a canonical multidimensional generalization to deterministic vectors $v_1,\dots,v_n \in \R^d$ normalized by $\sum_{i=1}^n \|v_i\|_2^2 = 1$. Writing $G = (\langle v_i, v_j \rangle)_{i,j=1}^n \succeq 0$ for the Gram matrix, we have $\rank(G) \le d$, $\Tr(G) = \sum_{i=1}^n \|v_i\|_2^2 = 1$, and
+\[
+  \left\|\sum_{i=1}^n \eps_i v_i\right\|_2^2 = \eps^T G \eps.
+\]
+In numerical linear algebra and randomized algorithms, $\widehat{T} = \eps^T G \eps$ is precisely Hutchinson's unbiased trace estimator~\cite{Hutchinson1990} for a positive semidefinite matrix $G \succeq 0$ of rank at most $d$ ($\E[\widehat{T}] = \Tr G$). The lower- and upper-tail median constants
+\begin{align}
+  p_d(n) &:= \inf_{\substack{G \in \R^{n\times n},\, G \succeq 0 \\ \rank(G)\le d,\, \Tr G = 1}} \P(\eps^T G \eps \le 1),
+  & p_d &:= \inf_{n \ge 1} p_d(n), \label{eq:def-pd} \\
+  q_d(n) &:= \inf_{\substack{G \in \R^{n\times n},\, G \succeq 0 \\ \rank(G)\le d,\, \Tr G = 1}} \P(\eps^T G \eps \ge 1),
+  & q_d &:= \inf_{n \ge 1} q_d(n), \label{eq:def-qd}
+\end{align}
+and their Hilbert-space limits $p_\infty(n) := p_n(n)$, $q_\infty(n) := q_n(n)$, $p_\infty := \inf_{d \ge 1} p_d$, $q_\infty := \inf_{d \ge 1} q_d$, measure the worst-case probability that a Rademacher vector sum lies inside or outside the root-mean-square sphere---equivalently, that Hutchinson's PSD trace estimator underestimates or overestimates the true trace. Notice that this deterministic-vector problem is structurally distinct from the spherical random-vector problem $\P(\|\sum a_i u_i\|_2 \le 1)$ for independent uniform directions $u_i \in S^{d-1}$ (which is rotationally invariant and depends only on the scalar magnitudes $a_i$); here the randomness resides purely in the discrete signs $\eps_i \in \{-1, +1\}$, while the geometry of $\{v_i\}_{i=1}^n \subset \R^d$ is arbitrary.
+
+By scaling and zero-padding, both sequences are monotone non-increasing in $d$ and $n$:
+\[
+  \frac{1}{2} = p_1 \ge p_2 \ge p_3 \ge \cdots \ge p_\infty,
+  \qquad
+  \frac{7}{32} = q_1 \ge q_2 \ge q_3 \ge \cdots \ge q_\infty,
+\]
+with $p_\infty(n+1) \le p_\infty(n)$ and $q_\infty(n+1) \le q_\infty(n)$. For $d=2$, even the equilateral triangle of three equal-norm vectors at $120^\circ$ ($v_1+v_2+v_3 = 0$) immediately shows $p_2 \le 1/4 < 1/2 = p_1$, since $\eps_1 v_1 + \eps_2 v_2 + \eps_3 v_3 = 0$ only when $\eps_1 = \eps_2 = \eps_3$ (2 of 8 sign patterns), while all other 6 patterns have squared norm $4/3 > 1$. It is natural to ask:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item Does $q_2$ remain equal to $q_1 = 7/32$, or does $q_d$ also drop strictly below $7/32$ in the plane?
+  \item Does $p_d$ stabilize at $1/4$ (or at $7/32$ via the regular $5$-simplex), or does it drop strictly below $7/32$?
+  \item What are the exact small-$n$ values $p_\infty(n), q_\infty(n)$, and is $p_\infty = q_\infty$ strictly positive?
+\end{itemize}
+In this paper we answer the first two questions negatively, settle $p_\infty(n) = q_\infty(n)$ exactly for all $n \le 6$, and establish explicit rank-dependent and dimension-free lower bounds across all $d$ and $n$.
+
+\subsection{Summary of Main Theorems}
+
+Let $\mathcal{Z}_n := \{A \in \R^{n\times n} : A = A^T,\, \diag(A) = 0\}$ denote the space of real symmetric zero-diagonal matrices, and let $X_A(\eps) := \eps^T A \eps = 2\sum_{1 \le i < j \le n} A_{ij} \eps_i \eps_j$ be the associated homogeneous degree-2 Rademacher quadratic chaos.
+
+\begin{theorem}[Hilbert-space equivalence, orthogonal-complement duality, and rank separation]\label{thm:main1}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{(Shift-invariance and $\ell_2$ equivalence.)} For every $n \ge 2$,
+  \[
+    p_\infty(n) = q_\infty(n) = \inf_{A \in \mathcal{Z}_n} \P(\eps^T A \eps \le 0) = \inf_{A \in \mathcal{Z}_n} \P(\eps^T A \eps \ge 0),
+  \]
+  and consequently $p_\infty = q_\infty$. Moreover, every $A \in \mathcal{Z}_n$ is realized by a positive semidefinite matrix of rank at most $n-1$ via either $G_+ = A + (-\lambda_{\min}(A))I_n$ (for $p_{n-1}$) or $G_- = -A + \lambda_{\max}(A)I_n$ (for $q_{n-1}$).
+  \item \emph{(Orthogonal-complement duality.)} For any orthogonal projection $P \in \R^{n\times n}$ of rank $r \in \{1,\dots,n-1\}$, the complementary matrix $G_\perp := \frac{1}{n-r}(I_n - P) \succeq 0$ of rank $n-r$ satisfies $\P(\eps^T G_\perp \eps \le 1) = \P(\eps^T P \eps \ge r)$. Taking $P = \frac{1}{n} J_n$ yields $p_{n-1}(n) \le \P\big((\sum_{i=1}^n \eps_i)^2 \ge n\big)$; in particular, $p_2 \le 1/4$ ($n=3$) and $p_5 \le 7/32$ ($n=6$).
+  \item \emph{(Simultaneous disproof of $q_2 = 7/32$ and $p_4 = 1/4$.)} The symmetric zero-diagonal integer matrix
+  \begin{equation}\label{eq:A5}
+    A_5 := \begin{pmatrix}
+      0 & -2 & -2 & 1 & 1 \\
+      -2 & 0 & -2 & 1 & 1 \\
+      -2 & -2 & 0 & 1 & 1 \\
+      1 & 1 & 1 & 0 & 1 \\
+      1 & 1 & 1 & 1 & 0
+    \end{pmatrix} \in \mathcal{Z}_5
+  \end{equation}
+  has spectrum $\{+2, +2, +2, -1, -5\}$ and exact Rademacher distribution $\P(\eps^T A_5 \eps \le 0) = 3/16$. Its two minimal PSD shifts satisfy $\rank(A_5 + 5 I_5) = 4$ and $\rank(2 I_5 - A_5) = 2$, yielding simultaneously
+  \[
+    p_4 \le \frac{3}{16} < \frac{7}{32} < \frac{1}{4}, \qquad q_2 \le \frac{3}{16} < \frac{7}{32} = q_1.
+  \]
+  Explicitly, $q_2 \le 3/16$ is attained by the five planar vectors $v_1=v_2=v_3 = \big(\frac{1}{\sqrt{5}}, 0\big)$ and $v_{4,5} = \big(\frac{-1}{2\sqrt{5}}, \pm\frac{\sqrt{3}}{2\sqrt{5}}\big) \in \R^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact small-$n$ thresholds for $n \le 6$]\label{thm:main2}
+The exact values of $p_\infty(n) = q_\infty(n)$ for $n \le 6$ are
+\[
+  p_\infty(1) = 1,\quad p_\infty(2) = \frac{1}{2},\quad p_\infty(3) = p_\infty(4) = \frac{1}{4},\quad p_\infty(5) = p_\infty(6) = \frac{3}{16},
+\]
+with $q_\infty(n) = p_\infty(n)$ for all $n \ge 2$ (and $q_\infty(1) = 1$). In particular, $A_5$ is an exact global minimizer for $n=5$ and (via zero-padding) for $n=6$. Moreover, for every $n \ge 2$, the simplex-code coset partition gives $p_\infty(n) \ge 2^{-\lceil \log_2 n \rceil}$.
+\end{theorem}
+
+Remarkably, Theorem~\ref{thm:main2} for $n=5$ and $n=6$ requires no computer search or linear programming: in Section~\ref{sec:small-n} we prove $p_\infty(6) \ge 3/16$ in six lines by double-counting incidences of the 15 dual weight-$(3,3,4)$ subspaces in $\F_2^5$ and reducing modulo~2 via Hamming-weight parity, after which monotonicity $3/16 \le p_\infty(6) \le p_\infty(5) \le 3/16$ closes both dimensions at once.
+
+\begin{theorem}[Sharp rank-$d$ negative skewness]\label{thm:main3}
+For every integer $d \ge 1$, every $n \ge 1$, and every non-diagonal positive semidefinite matrix $G \in \R^{n\times n}$ with $\rank(G) \le d$, the centered quadratic chaos $X = \eps^T G \eps - \Tr G$ satisfies
+\begin{equation}\label{eq:sharp-skew}
+  \frac{\E[X^3]}{(\E[X^2])^{3/2}} \ge -\sqrt{8}\,\frac{d - 1}{\sqrt{d(d+1)}}.
+\end{equation}
+For every $d \ge 1$, equality holds at the regular $d$-simplex Gram matrix $G_{\Delta_d} = \frac{1}{d}\big(I_{d+1} - \frac{1}{d+1}J_{d+1}\big)$ ($n = d+1$). In particular, every rank-$1$ Rademacher quadratic form has non-negative skewness ($s \ge 0$), and every planar ($d=2$) configuration satisfies $s \ge -2/\sqrt{3}$.
+\end{theorem}
+
+\begin{theorem}[Fourth-moment kurtosis ceiling, exact polynomial minorants, and universal bounds]\label{thm:main4}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{(Exact fourth moment and sharp kurtosis.)} For every $A \in \mathcal{Z}_n$, $X = \eps^T A \eps$ satisfies $\E[X^2] = 2\Tr(A^2)$, $\E[X^3] = 8\Tr(A^3)$, and
+  \begin{equation}\label{eq:exact-m4}
+    \E[X^4] = 12(\Tr A^2)^2 + 48\Tr(A^4) - 96\sum_{i=1}^n \left(\sum_{j=1}^n A_{ij}^2\right)^2 + 32\sum_{i,j=1}^n A_{ij}^4.
+  \end{equation}
+  Consequently, for every non-zero $A \in \mathcal{Z}_n$ with normalized spectral norm $\lambda_1 := \|A\|_{\op}/\|A\|_F \in (0, 1)$,
+  \begin{equation}\label{eq:kurtosis-spec}
+    \kappa(X) := \frac{\E[X^4]}{(\E[X^2])^2} \le 3 + 12\Big(\lambda_1^4 + \min\big(\lambda_1^2(1-\lambda_1^2),\, (1-\lambda_1^2)^2\big)\Big) < 15,
+  \end{equation}
+  and the ceiling $15$ is sharp as $n \to \infty$ (attained asymptotically by $A = \frac{1}{n}(J_n - I_n)$, whose normalized limit is $\chi_1^2 - 1$).
+  \item \emph{(Calculus-free quartic Markov--Stieltjes minorant.)} For any real random variable $Y$ with $\E[Y]=0$, $\E[Y^2]=1$, $\E[Y^3]=s$, and $\E[Y^4]=\kappa < \infty$,
+  \begin{equation}\label{eq:B-closed}
+    \P(Y \ge 0) \ge B(s, \kappa) := \frac{2}{4\kappa - 3s^2 + s\sqrt{4\kappa - 3s^2}} \ge \frac{2\sqrt{3} - 3}{\kappa}.
+  \end{equation}
+  \item \emph{(Unconditional Hilbert-space and all-dimension rank-$d$ lower bounds.)} Combining~\eqref{eq:kurtosis-spec} and~\eqref{eq:B-closed} yields unconditionally, for all $n \ge 2$ and all dimensions,
+  \[
+    p_\infty = q_\infty \ge \frac{2\sqrt{3} - 3}{15} \approx 0.0309401,
+  \]
+  and combining Theorems~\ref{thm:main3} and~\ref{thm:main4}(a)--(b) yields, for \emph{every} integer $d \ge 2$ and every $n \ge 1$,
+  \begin{equation}\label{eq:all-d-law}
+    p_d \ge L_d := \frac{(d + 1)^2(2\sqrt{3} - 3)}{15 d^2 + 6 d + 15},
+  \end{equation}
+  which gives in particular $p_2 \ge \frac{3(2\sqrt{3}-3)}{29} \approx 0.0480105$, $p_3 \ge \frac{2(2\sqrt{3}-3)}{21} \approx 0.0442001$, and $p_4 \ge \frac{25(2\sqrt{3}-3)}{279} \approx 0.0415861$.
+  Furthermore, the half-line cubic minorant $f_\alpha(q) = (1-q)(1-\alpha q)^2 \le \ind_{q \le 1}$ ($\alpha \in [0, 4]$) gives $\P(\eps^T G \eps \le 1) \ge 2\alpha(1-\alpha)\E[X^2] - \alpha^2\E[X^3]$ for every PSD matrix with $\Tr G = 1$, attaining exact equality $1/4 = 1/4$ at the equilateral triangle ($\alpha = 3/4$).
+\end{enumerate}
+\end{theorem}
+
+Finally, observe that the kurtosis ceiling $\kappa(X) \to 15$ can only be approached when $\lambda_1 = \|A\|_{\op}/\|A\|_F \to 1$, i.e., when $A$ becomes nearly rank-$1$. However, because $\diag(A) = 0$, a rank-$1$ component $\mu_1 u_1 u_1^T$ cannot have concentrated entries $u_{1,i}$ without paying a large Frobenius penalty in the residual diagonal $R_{ii} = -\mu_1 u_{1,i}^2$. This forces the leading linear form $S = u_1^T \eps$ to self-Gaussianize.
+
+\begin{theorem}[Spectral-diagonal self-Gaussianization and sharpened universal bound]\label{thm:main5}
+Let $A \in \mathcal{Z}_n$ satisfy $\|A\|_F = 1$, and let $(\mu_1, u_1)$ be a top eigenpair with $|\mu_1| = \lambda_1 = \|A\|_{\op}$ and $\|u_1\|_2 = 1$. Writing $A = \mu_1 u_1 u_1^T + R$ and $W := \sum_{i \neq j} R_{ij}\eps_i\eps_j$, we have the exact decomposition $\eps^T A \eps = \mu_1\big((u_1^T \eps)^2 - 1\big) + W$, together with the exact identities
+\begin{equation}\label{eq:self-gauss}
+  \rho_4 := \sum_{i=1}^n u_{1,i}^4 = \frac{1}{\lambda_1^2}\sum_{i=1}^n R_{ii}^2 \le \frac{1 - \lambda_1^2}{\lambda_1^2},
+  \qquad
+  \operatorname{Var}(W) = 2\big(1 - \lambda_1^2 - \lambda_1^2 \rho_4\big).
+\end{equation}
+Crossing over~\eqref{eq:kurtosis-spec}--\eqref{eq:B-closed} at $\lambda_* = 99/100$ against~\eqref{eq:self-gauss} via Shevtsova's non-i.i.d.\ Berry--Esseen theorem ($C_{\mathrm{BE}} = 0.56$) and exact AM--GM cancellation of $\rho_4$ strictly improves the universal Hilbert-space constant to
+\[
+  p_\infty = q_\infty \ge 0.031936.
+\]
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the current exact values, upper bounds, and lower bounds across dimensions $d$ and cardinalities $n$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Dimensional phase transition of $p_d$ and $q_d$ (left, with proved all-$d$ law~\eqref{eq:all-d-law}) and exact Hilbert-space thresholds $p_\infty(n) = q_\infty(n)$ (right).}\label{tab:summary}
+\smallskip
+\begin{tabular}{@{}clll@{}}
+\toprule
+Dim.\ $d$ & Proved lower bound on $p_d$ & Upper bound on $p_d$ & Upper bound on $q_d$ \\
+\midrule
+$1$ & $1/2$ \cite{KellerKlein2022} & $1/2$ (exact) & $7/32$ (exact \cite{HollomPortier2023}) \\
+$2$ & $\frac{3(2\sqrt{3}-3)}{29} \approx 0.04801$ (Thm.~\ref{thm:main4}) & $1/4$ ($\Delta_2$, Thm.~\ref{thm:main1}) & $3/16$ ($G_5^-$, Thm.~\ref{thm:main1}) \\
+$3$ & $\frac{2(2\sqrt{3}-3)}{21} \approx 0.04420$ (Thm.~\ref{thm:main4}) & $1/4$ ($\Delta_2$) & $3/16$ ($G_5^-$) \\
+$4$ & $\frac{25(2\sqrt{3}-3)}{279} \approx 0.04158$ (Thm.~\ref{thm:main4}) & $3/16$ ($G_5^+$, Thm.~\ref{thm:main1}) & $3/16$ ($G_5^-$) \\
+$\infty$ & $0.031936$ (Thm.~\ref{thm:main5}) & $3/16$ ($A_5$, Thm.~\ref{thm:main1}) & $3/16$ ($A_5$, Thm.~\ref{thm:main1}) \\
+\bottomrule
+\end{tabular}
+\hspace{0.8em}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$n$ & $p_\infty(n)=q_\infty(n)$ & Extremizer \\
+\midrule
+$1$ & $1$ & trivial \\
+$2$ & $1/2$ & $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ \\
+$3$ & $1/4$ & $\Delta_2$ \\
+$4$ & $1/4$ & $\Delta_2 \oplus 0$ \\
+$5$ & $3/16$ & $A_5$ \\
+$6$ & $3/16$ & $A_5 \oplus 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Relation to Prior Work on Vector Rademacher Sums and Trace Estimation}
+
+Our results bridge three active strands of probability and randomized numerical linear algebra:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Scalar Tomaszewski and Hitczenko--Kwapie\'{n} constants.)} In dimension $d=1$, exact sharp median probabilities $p_1 = 1/2$~\cite{KellerKlein2022} and $q_1 = 7/32$~\cite{HollomPortier2023} are known, following decades of work on Rademacher concentration and anti-concentration~\cite{Tomaszewski1986,HolzmanKleitman1992,HitczenkoKwapien1994,Oleszkiewicz1996,BenTalNemirovskiRoos2002,BoppanaHolzman2017}. Theorem~\ref{thm:main1}(c) shows that neither scalar constant persists in dimension $d=2$: both $p_d$ and $q_d$ drop strictly at $d = 2$ ($p_2 \le 1/4 < 1/2$ and $q_2 \le 3/16 < 7/32$), and by $d = 4$, $p_4$ drops strictly below both $1/4$ and $7/32$ ($p_4 \le 3/16$; whether $p_4 < p_2$ is a strict second jump remains open as Conjecture~\ref{conj:phase}).
+  \item \emph{Semidefinite-relaxation probability bounds and Rademacher chaos.} Classical probability in Banach and Hilbert spaces~\cite{LedouxTalagrand1991,deLaPenaGine1999} controls degree-$2$ Rademacher chaos $X_A = \eps^T A \eps$ via Bonami hypercontractivity ($\kappa(X_A) \le 81$), while in the semidefinite-relaxation literature, He, Luo, Nie, and Zhang~\cite{HeLuoNieZhang2008} (see also~\cite{HeLiZhang2010}) analyzed fourth-moment one-sided probability bounds of the form $\P(Y \ge 0) \ge (2\sqrt{3}-3)/\E[Y^4]$ for indefinite quadratic forms, yielding the dimension-free baseline $\P(\eps^T A \eps \ge 0) \ge (2\sqrt{3}-3)/15 \approx 0.030940$ (already $5.4\times$ sharper than hypercontractivity). Here we give a self-contained, calculus-free sum-of-squares proof of the full two-parameter bound $B(s, \kappa)$ and the exact fourth-moment identity~\eqref{eq:exact-m4}, and then \emph{strictly surpass} the $(2\sqrt{3}-3)/15$ baseline in two directions: for every finite rank $d \ge 2$ via our sharp rank-$d$ skewness theorem (Theorem~\ref{thm:main3} and~\eqref{eq:all-d-law}), and in infinite dimension $d = \infty$ via spectral-diagonal self-Gaussianization (Theorem~\ref{thm:main5}, $0.031936 > 0.030940$).
+  \item \emph{Hutchinson's PSD trace estimator.} Since Hutchinson~\cite{Hutchinson1990}, non-asymptotic analyses of $\widehat{T} = \eps^T G \eps$~\cite{AvronToledo2011,RoostaKhorasaniAscher2015,CortinovisKressner2022} have focused on sample-complexity and Hanson--Wright/Bernstein tail bounds $\P(|\widehat{T} - \Tr G| \ge \delta \Tr G)$ for relative error $\delta > 0$. By contrast, the zero-deviation sign probabilities $p_d = \inf \P(\widehat{T} \le \Tr G)$ and $q_d = \inf \P(\widehat{T} \ge \Tr G)$ quantify whether a single Rademacher probe can systematically bias above or below the true trace in low-rank or full-rank PSD regimes. Theorem~\ref{thm:main1}(c) demonstrates that even a rank-$2$ PSD matrix can overestimate its trace at most $18.75\%$ of the time ($3/16$), while Theorems~\ref{thm:main4}--\ref{thm:main5} provide explicit non-trivial lower bounds on both sign probabilities across all dimensions (with $p_d \ge \max(L_d, 0.031936)$).
+\end{enumerate}
+
+\section{Shift-Invariance, Duality, and the \texorpdfstring{$5\times 5$}{5x5} Matrix \texorpdfstring{$A_5$}{A5}}\label{sec:duality}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main1}]
+\textbf{(a)} Because $\eps_i^2 = 1$ identically for every $\eps \in \{-1, +1\}^n$, adding any diagonal matrix $D = \diag(d_1,\dots,d_n)$ to a symmetric matrix $M \in \R^{n\times n}$ shifts both $\eps^T M \eps$ and $\Tr M$ by the identical constant $\sum_{i=1}^n d_i$:
+\begin{equation}\label{eq:shift-inv}
+  \eps^T(M + D)\eps - \Tr(M + D) = \eps^T M \eps - \Tr M.
+\end{equation}
+In particular, if $G \succeq 0$ has $\Tr G = 1$, then $A := G - \diag(G) \in \mathcal{Z}_n$ satisfies $\eps^T G \eps - 1 = \eps^T A \eps$, so $\P(\eps^T G \eps \le 1) = \P(\eps^T A \eps \le 0)$ and $\P(\eps^T G \eps \ge 1) = \P(\eps^T A \eps \ge 0)$. Conversely, given any non-zero $A \in \mathcal{Z}_n$, its trace is $\Tr A = 0$, so $\lambda_{\min}(A) < 0 < \lambda_{\max}(A)$. Defining
+\[
+  G_+ := A + (-\lambda_{\min}(A)) I_n \succeq 0, \qquad G_- := -A + \lambda_{\max}(A) I_n \succeq 0,
+\]
+both matrices are positive semidefinite with $\Tr G_+ = -n\lambda_{\min}(A) > 0$, $\Tr G_- = n\lambda_{\max}(A) > 0$, and at least one zero eigenvalue (hence $\rank(G_\pm) \le n - 1$). By~\eqref{eq:shift-inv},
+\[
+  \eps^T G_+ \eps - \Tr G_+ = \eps^T A \eps, \qquad \eps^T G_- \eps - \Tr G_- = -\eps^T A \eps.
+\]
+Rescaling by $(\Tr G_\pm)^{-1}$ yields $\P(\eps^T \widetilde{G}_+ \eps \le 1) = \P(\eps^T A \eps \le 0)$ and $\P(\eps^T \widetilde{G}_- \eps \ge 1) = \P(\eps^T A \eps \le 0)$. Replacing $A$ by $-A \in \mathcal{Z}_n$ swaps $\P(\eps^T A \eps \le 0)$ and $\P(\eps^T A \eps \ge 0)$, establishing $p_\infty(n) = q_\infty(n)$ for all $n \ge 2$ and $p_\infty = q_\infty$.
+
+\smallskip
+\noindent\textbf{(b)} If $P \in \R^{n\times n}$ is an orthogonal projection of rank $r \in \{1,\dots,n-1\}$, then $I_n - P \succeq 0$ has rank $n - r$ and trace $n - r$. By~\eqref{eq:shift-inv}, $\eps^T(I_n - P)\eps - (n-r) = -(\eps^T P \eps - r)$, so $\eps^T G_\perp \eps \le 1 \iff \eps^T P \eps \ge r$. For $P = \frac{1}{n} J_n$ (rank~$1$), $\eps^T P \eps = \frac{1}{n}(\sum_{i=1}^n \eps_i)^2$, giving $p_{n-1}(n) \le \P\big(|\sum_{i=1}^n \eps_i| \ge \sqrt{n}\big)$. At $n = 3$, $|\sum_{i=1}^3 \eps_i| \in \{1, 3\}$ achieves $\ge \sqrt{3}$ on $2/8 = 1/4$ signs (the regular $2$-simplex $\Delta_2$). At $n = 6$, $|\sum_{i=1}^6 \eps_i| \in \{0, 2, 4, 6\}$ achieves $\ge \sqrt{6}$ on $(12 + 2)/64 = 7/32$ signs (the regular $5$-simplex $\Delta_5$).
+
+\smallskip
+\noindent\textbf{(c)} Let $A_5$ be the symmetric zero-diagonal matrix in~\eqref{eq:A5}. Its automorphism group contains $S_3 \times S_2$ acting on the coordinate blocks $\{1,2,3\}$ and $\{4,5\}$. Evaluating $\eps^T A_5 \eps$ depends only on the block sums $s_1 = \eps_1+\eps_2+\eps_3 \in \{\pm 1, \pm 3\}$ and $s_2 = \eps_4+\eps_5 \in \{0, \pm 2\}$:
+\begin{align*}
+  \eps^T A_5 \eps
+  &= -2\big(s_1^2 - 3\big) + 2 s_1 s_2 + \big(s_2^2 - 2\big)
+   = -2 s_1^2 + 2 s_1 s_2 + s_2^2 + 4.
+\end{align*}
+Tabulating all $(|s_1|, |s_2|)$ and the sign of $s_1 s_2$ over the $2^5 = 32$ sign vectors yields:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $|s_1| = 3$, $|s_2| = 2$, $s_1 s_2 = -6$ (2 signs): $\eps^T A_5 \eps = -18 - 12 + 4 + 4 = -22$;
+  \item $|s_1| = 3$, $s_2 = 0$ (4 signs): $\eps^T A_5 \eps = -18 + 0 + 0 + 4 = -14$;
+  \item $|s_1| = 3$, $|s_2| = 2$, $s_1 s_2 = +6$ (2 signs): $\eps^T A_5 \eps = -18 + 12 + 4 + 4 = +2$;
+  \item $|s_1| = 1$, $s_2 = 0$ (12 signs): $\eps^T A_5 \eps = -2 + 0 + 0 + 4 = +2$;
+  \item $|s_1| = 1$, $|s_2| = 2$, $s_1 s_2 = -2$ (6 signs): $\eps^T A_5 \eps = -2 - 4 + 4 + 4 = +2$;
+  \item $|s_1| = 1$, $|s_2| = 2$, $s_1 s_2 = +2$ (6 signs): $\eps^T A_5 \eps = -2 + 4 + 4 + 4 = +10$.
+\end{itemize}
+Hence $\eps^T A_5 \eps \le 0$ occurs on exactly $2 + 4 = 6$ of the $32$ sign vectors, so $\P(\eps^T A_5 \eps \le 0) = 6/32 = 3/16$.
+
+Next, direct block-orthogonal eigenbasis verification shows $\det(\lambda I_5 - A_5) = (\lambda - 2)^3(\lambda + 1)(\lambda + 5)$, with orthogonal eigenvectors:
+\begin{align*}
+  \lambda = +2: &\quad u_1 = (1,-1,0,0,0)^T,\; u_2 = (1,1,-2,0,0)^T,\; u_3 = (1,1,1,3,3)^T; \\
+  \lambda = -1: &\quad u_4 = (0,0,0,1,-1)^T; \\
+  \lambda = -5: &\quad u_0 = (2,2,2,-1,-1)^T.
+\end{align*}
+Therefore:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item $G_5^+ := A_5 + 5 I_5$ has eigenvalues $\{7,7,7,4,0\}$, trace $25$, and exact rational rank-$4$ PSD factorization
+  \[
+    42\, G_5^+ = 147\, u_1 u_1^T + 49\, u_2 u_2^T + 14\, u_3 u_3^T + 84\, u_4 u_4^T \succeq 0, \qquad G_5^+ u_0 = 0.
+  \]
+  Thus $\rank(G_5^+) = 4$ and $\P(\eps^T G_5^+ \eps \le 25) = \P(\eps^T A_5 \eps \le 0) = 3/16$, proving $p_4 \le 3/16$.
+  \item $G_5^- := 2 I_5 - A_5$ has eigenvalues $\{7, 3, 0, 0, 0\}$, trace $10$, and exact rank-$2$ PSD factorization
+  \[
+    G_5^- = \frac{1}{2}\, u_0 u_0^T + \frac{3}{2}\, u_4 u_4^T \succeq 0.
+  \]
+  Normalizing by $\Tr(G_5^-) = 10$ gives $G_5^-/10 = V V^T$ with rows $v_1 = v_2 = v_3 = \big(\frac{1}{\sqrt{5}}, 0\big)$, $v_4 = \big(\frac{-1}{2\sqrt{5}}, \frac{\sqrt{3}}{2\sqrt{5}}\big)$, and $v_5 = \big(\frac{-1}{2\sqrt{5}}, -\frac{\sqrt{3}}{2\sqrt{5}}\big)$ in $\R^2$. By part~(a), $\P\big(\|\sum_{i=1}^5 \eps_i v_i\|_2 \ge 1\big) = \P(\eps^T G_5^- \eps \ge 10) = \P(\eps^T A_5 \eps \le 0) = 3/16$, proving $q_2 \le 3/16 < 7/32 = q_1$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_phase_diagram.pdf}
+  \caption{(a) Dimensional phase diagram of $p_d$ and $q_d$, contrasting the sharp scalar values ($p_1=1/2$, $q_1=7/32$) with our new upper bounds ($p_2, p_3 \le 1/4$, $p_4 \le 3/16$, $q_2 \le 3/16$) and unconditional lower bounds (Theorems~\ref{thm:main4}--\ref{thm:main5}). (b) The explicit planar $5$-vector configuration $G_5^-/10$ attaining $q_2 \le 3/16$: only $6/32$ sign patterns reach or exceed the unit circle.}
+  \label{fig:phase}
+\end{figure}
+
+Figure~\ref{fig:phase} illustrates both the dimensional phase transition of $(p_d, q_d)$ and the planar geometry of $G_5^-/10$. Notice the striking geometric reason why $G_5^-/10$ beats $q_1 = 7/32$: three equal vectors $v_1=v_2=v_3$ along the $x$-axis can either align (length $3/\sqrt{5} > 1$) or partially cancel (length $1/\sqrt{5}$), while $v_4, v_5$ sit at $\pm 120^\circ$ so that whenever $v_1,v_2,v_3$ cancel to $\pm 1/\sqrt{5}$ (24 of 32 signs), no sign choice of $v_4, v_5$ can push the sum out to radius~$1$ (maximal squared radius $4/5 < 1$), and even when $v_1,v_2,v_3$ align, the sign choice $v_4 + v_5 = (-1/\sqrt{5}, 0)$ pulls the sum back inside to radius $2/\sqrt{5} < 1$!
+
+\section{Exact Small-\texorpdfstring{$n$}{n} Resolution via Orthogonal-Array Parity}\label{sec:small-n}
+
+Because $X_A(-\eps) = X_A(\eps)$ for every $A \in \mathcal{Z}_n$, $X_A$ descends to the antipodal quotient $\overline{Q}_n := \{-1,+1\}^n / \{\pm 1\}$. Fixing the gauge $\eps_n = +1$, we identify $\overline{Q}_n$ with $\F_2^{n-1}$ by associating each $u = (u_1,\dots,u_{n-1}) \in \F_2^{n-1}$ with the sign vector
+\[
+  \eps(u) := \big((-1)^{u_1},\dots,(-1)^{u_{n-1}},\, +1\big) \in \{-1,+1\}^n.
+\]
+
+\begin{definition}[Strength-2 orthogonal flat]
+An affine subspace $C = v + W \subset \F_2^{n-1}$ is a \emph{strength-$2$ orthogonal flat} for $\overline{Q}_n$ if $\sum_{u \in C} \eps_i(u)\eps_j(u) = 0$ for all $1 \le i < j \le n$. Equivalently, the dual subspace $W^\perp \subset \F_2^{n-1}$ contains no vector of Hamming weight $1$ or $2$.
+\end{definition}
+
+Indeed, for $1 \le i < j \le n-1$, the character $u \mapsto \eps_i(u)\eps_j(u) = (-1)^{u_i + u_j}$ has frequency vector $e_i + e_j$ (weight~$2$), while for $j = n$, $\eps_i(u)\eps_n(u) = (-1)^{u_i}$ has frequency vector $e_i$ (weight~$1$). By character orthogonality on the finite abelian group $W$, $\sum_{u \in v+W} \eps_i(u)\eps_j(u) = 0$ for all $i < j$ if and only if $W^\perp$ contains no vector of weight $1$ or $2$ (i.e., $W^\perp$ has minimum Hamming distance $\ge 3$). Consequently:
+
+\begin{lemma}[Zero-sum hitting property]\label{lem:oa-hit}
+For every $A \in \mathcal{Z}_n$ and every strength-$2$ orthogonal flat $C = v + W \subset \F_2^{n-1}$,
+\[
+  \sum_{u \in C} X_A(u) = 2\sum_{1 \le i < j \le n} A_{ij}\sum_{u \in C} \eps_i(u)\eps_j(u) = 0.
+\]
+Hence the non-positive set $S_A := \{u \in \F_2^{n-1} : X_A(u) \le 0\}$ must intersect every strength-$2$ orthogonal flat $C \subset \F_2^{n-1}$.
+\end{lemma}
+
+\begin{proof}
+If $S_A \cap C = \emptyset$, then $X_A(u) > 0$ for every $u \in C$, contradicting $\sum_{u \in C} X_A(u) = 0$.
+\end{proof}
+
+\begin{proposition}[Simplex-code lower bound and exact $n \le 4$]\label{prop:simplex-bound}
+For every $n \ge 2$, let $k := \lceil \log_2 n \rceil$. Then $p_\infty(n) = q_\infty(n) \ge 2^{-k}$. In particular, $p_\infty(2) = 1/2$ and $p_\infty(3) = p_\infty(4) = 1/4$.
+\end{proposition}
+
+\begin{proof}
+Since $2^k - 1 \ge n - 1$, pick $n - 1$ distinct non-zero columns $c_1,\dots,c_{n-1} \in \F_2^k \setminus \{0\}$ to form a $k \times (n-1)$ generator matrix $M$ whose rowspace $W \subset \F_2^{n-1}$ has dimension $k$ (size $2^k$). Every coordinate $i \le n-1$ has $c_i \neq 0$, and every pair $i < j \le n-1$ has $c_i + c_j \neq 0$, so no weight-$1$ or weight-$2$ vector lies in $W^\perp$. Thus every coset $v + W$ is a strength-$2$ orthogonal flat. The $2^{n-1}/2^k = 2^{n-1-k}$ disjoint cosets of $W$ partition $\F_2^{n-1}$; by Lemma~\ref{lem:oa-hit}, $S_A$ must contain at least one element from each coset, so $|S_A| \ge 2^{n-1-k}$ and $\P(X_A \le 0) = |S_A|/2^{n-1} \ge 2^{-k}$.
+
+For $n=2$ ($k=1$), $p_\infty(2) \ge 1/2$, attained by $A = \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$. For $n=3,4$ ($k=2$), $p_\infty(3) \ge p_\infty(4) \ge 1/4$, attained by the equilateral triangle $\Delta_2$ (and its zero-padding to $n=4$).
+\end{proof}
+
+We now present our six-line parity proof resolving $n=5$ and $n=6$ simultaneously.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main2} for $n=5, 6$]
+By Theorem~\ref{thm:main1}(c) and monotonicity, $p_\infty(6) \le p_\infty(5) \le 3/16$. It therefore suffices to prove that for every $A \in \mathcal{Z}_6$, $|S_A| \ge 6$ in $\F_2^5$ (i.e., $\P(X_A \le 0) \ge 6/32 = 3/16$).
+
+Suppose for contradiction that $|S_A| \le 5$, and enlarge $S_A$ arbitrarily to a $5$-element subset $S \subset \F_2^5$ with $S_A \subseteq S$. Since $X_A(u) > 0$ for all $u \notin S$, Lemma~\ref{lem:oa-hit} implies that $S$ must intersect every strength-$2$ orthogonal flat in $\F_2^5$.
+
+Consider the family $\mathcal{W}$ of all $3$-dimensional subspaces $W = U^\perp \subset \F_2^5$ whose $2$-dimensional dual $U = \{0, a, b, c\} \subset \F_2^5$ contains no vector of weight $1$ or $2$. Because $w(a) + w(b) + w(c)$ is even and at most $10$ (each of the $5$ coordinates contributes either $0$ or $2$ to the sum of weights of $\{a, b, a+b\}$), the only possible multiset of non-zero weights in $U$ is $\{3, 3, 4\}$. Choosing the unique weight-$4$ vector $c$ ($\binom{5}{4} = 5$ choices) forces the single coordinate outside $\supp(c)$ to be $1$ in both $a$ and $b$, while $\supp(c)$ is partitioned into two disjoint pairs ($\frac{1}{2}\binom{4}{2} = 3$ choices), giving $|\mathcal{W}| = 5 \times 3 = 15$.
+
+Each $W \in \mathcal{W}$ has size $|W| = 8$ and partitions $\F_2^5$ into $4$ disjoint cosets, every one of which is a strength-$2$ orthogonal flat. Because $|S| = 5$ must hit all $4$ cosets of $W$, the coset intersection sizes $(|S \cap C_1|, \dots, |S \cap C_4|)$ must be a permutation of $(2, 1, 1, 1)$. Equivalently, for every $W \in \mathcal{W}$ there is \emph{exactly one} unordered pair $\{x, y\} \subset S$ lying in the same coset of $W$, i.e., $x \oplus y \in W$. Summing over all $15$ subspaces $W \in \mathcal{W}$ gives
+\begin{equation}\label{eq:double-count}
+  \sum_{\{x,y\} \subset S} N(x \oplus y) = 15,
+\end{equation}
+where $N(z) := \#\{W \in \mathcal{W} : z \in W\}$ depends only on the Hamming weight $w(z)$ of $z \in \F_2^5 \setminus \{0\}$ by $S_5$-symmetry. Direct counting of $\{a,b,c\}$ orthogonal to $z$ gives:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $w(z) = 1$: $z \perp c$ forces $z$ to be supported on the unique bit outside $\supp(c)$, so $z \cdot a = 1 \neq 0$; hence $N(1) = 0$.
+  \item $w(z) = 2$: $z \perp c$ forces $\supp(z) \subset \supp(c)$ ($\binom{3}{2} = 3$ choices of $c$), and $z \perp a$ forces $\supp(z)$ to be one of the two pairs partitioning $\supp(c)$ ($1$ choice); hence $N(2) = 3$.
+  \item $w(z) = 3$: $z \perp c$ forces the missing bit of $c$ to lie in $\supp(z)$ ($3$ choices of $c$), and $z \perp a$ forces $a$ to pick one of the remaining $2$ bits of $\supp(z)$ and one of the $2$ bits outside $\supp(z)$ ($2 \times 2 / 2 = 2$ unordered $\{a,b\}$); hence $N(3) = 6$.
+  \item $w(z) = 4$: $z \perp c$ forces $c = z$ ($1$ choice), and all $3$ partitions $\{a,b\}$ satisfy $z \perp a$; hence $N(4) = 3$.
+  \item $w(z) = 5$: $z \cdot a = w(a) = 3 \equiv 1 \pmod 2$; hence $N(5) = 0$.
+\end{itemize}
+(Check: $\sum_{z \neq 0} N(z) = 5\cdot 0 + 10\cdot 3 + 10\cdot 6 + 5\cdot 3 + 1\cdot 0 = 105 = 15 \times 7$.) Dividing~\eqref{eq:double-count} by $3$ yields
+\begin{equation}\label{eq:nu-sum}
+  \sum_{\{x,y\} \subset S} \nu(w(x \oplus y)) = 5, \qquad \nu(w) := \begin{cases} 1 & w \in \{2, 4\}, \\ 2 & w = 3, \\ 0 & w \in \{1, 5\}. \end{cases}
+\end{equation}
+Now partition $S = S_{\mathrm{even}} \sqcup S_{\mathrm{odd}}$ according to the parity of Hamming weight, with sizes $a$ and $5 - a$. Every same-parity pair $\{x, y\}$ has even non-zero weight $w(x \oplus y) \in \{2, 4\}$, contributing $\nu = 1$; every opposite-parity pair has odd weight $w(x \oplus y) \in \{1, 3, 5\}$, contributing $\nu \in \{0, 2\}$ (always even). Let $m$ be the number of opposite-parity pairs with $w(x \oplus y) = 3$.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item If $a \in \{0, 1, 4, 5\}$, there are $\binom{5}{2} = 10$ or $\binom{4}{2} = 6$ same-parity pairs, so the left-hand side of~\eqref{eq:nu-sum} is at least $6 > 5$, contradiction.
+  \item If $a \in \{2, 3\}$, there are $\binom{3}{2} + \binom{2}{2} = 4$ same-parity pairs, so the left-hand side of~\eqref{eq:nu-sum} is $4 + 2m \equiv 0 \pmod 2$, contradicting $5 \equiv 1 \pmod 2$.
+\end{itemize}
+Hence $|S_A| \ge 6$ for every $A \in \mathcal{Z}_6$, proving $p_\infty(6) = p_\infty(5) = 3/16$.
+\end{proof}
+
+\begin{remark}[Degree-2 Krawtchouk Laplacian and $n = 7$ obstruction]
+Every homogeneous degree-2 Walsh polynomial $X_A$ on $Q_n = \{-1,+1\}^n$ is an eigenfunction of every Hamming-$k$ spherical average with exact Krawtchouk eigenvalue
+\[
+  \frac{1}{\binom{n}{k}} \sum_{d_H(\eps, \eta) = k} X_A(\eta) = \left(1 - \frac{4k(n-k)}{n(n-1)}\right) X_A(\eps).
+\]
+When $1 - \frac{4k(n-k)}{n(n-1)} \le 0$ (e.g.\ $k=1$ for $n=3,4$; $k=2$ for $n=5$; $k=3$ for $n=6,7$), every vertex $u \notin S_A$ must have a neighbor in $S_A$ at distance $k$. For $n=6$, Hamming-$3$ domination alone cuts all $\binom{31}{4} = 31{,}465$ five-subsets containing $0$ down to just two $B_6/\{\pm 1\}$-orbits, each killed by a single simplex $8$-flat (consistent with Theorem~\ref{thm:main2}). For $n=7$, however, strength-$2$ orthogonal flats and Hamming-$3$ domination no longer force $|S_A| \ge 12$: the explicit $8$-element set
+\[
+  H_8 := \{0, 16, 17, 18, 20, 24, 47, 48\} \subset \F_2^6
+\]
+(identifying integers $0,\dots,63$ with their $6$-bit binary vectors) intersects every one of the $240$ simplex $8$-flats in $\F_2^6$ and simultaneously Hamming-$3$ dominates all $64$ vertices of $\overline{Q}_7$ (verified directly in \texttt{VectorTomaszewski.lean} and \texttt{verify\_zero\_float.py}). Since any single simplex subspace partitions $\F_2^6$ into $8$ disjoint $8$-flats, the minimum hitting set size is \emph{exactly} $8 = \frac{1}{8}\cdot 64$, showing that resolving $p_\infty(7) = 3/16$ requires higher-order polyhedral obstructions beyond strength-$2$ orthogonal arrays alone.
+\end{remark}
+
+\section{The Sharp Rank-\texorpdfstring{$d$}{d} Negative Skewness Theorem}\label{sec:skewness}
+
+Before bounding tail probabilities universally, we uncover a sharp geometric constraint imposed by finite dimension $d$ on the third moment of $X = \eps^T G \eps - \Tr G$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}]
+Let $G \in \R^{n\times n}$ be positive semidefinite of rank $r_G \le d$ and non-diagonal, and set $A := G - \diag(G) \in \mathcal{Z}_n \setminus \{0\}$. Standard Rademacher orthogonality gives $\E[X^2] = 2\Tr(A^2)$ and $\E[X^3] = 8\Tr(A^3)$ (since only triangles $A_{ij}A_{jk}A_{ki}$ with $i,j,k$ distinct survive in $\E[(\sum_{i \neq j} A_{ij}\eps_i\eps_j)^3]$, with $8$ ordered walks per unordered triangle). Thus
+\[
+  s(G) := \frac{\E[X^3]}{(\E[X^2])^{3/2}} = \frac{8\Tr(A^3)}{(2\Tr A^2)^{3/2}} = \sqrt{8}\,\frac{\Tr(A^3)}{(\Tr A^2)^{3/2}}.
+\]
+
+\textbf{Step 1 (Spectral inertia).} We claim that $A$ has at most $d$ strictly positive eigenvalues. Indeed, $\dim \ker(G) = n - r_G \ge n - d$, and for every $x \in \ker(G)$ we have
+\[
+  x^T A x = x^T G x - x^T \diag(G) x = -\sum_{i=1}^n G_{ii} x_i^2 \le 0
+\]
+since $G_{ii} \ge 0$. If $A$ had at least $d + 1$ strictly positive eigenvalues, the span $E_+$ of their eigenvectors would satisfy $\dim(E_+ \cap \ker(G)) \ge (d+1) + (n-d) - n = 1$, producing a non-zero $x \in E_+ \cap \ker(G)$ with $0 < x^T A x \le 0$, a contradiction.
+
+\textbf{Step 2 (Elementary $\ell_p$ reduction).} Let the strictly positive eigenvalues of $A$ be $p_1,\dots,p_r > 0$ ($1 \le r \le d$) and the strictly negative eigenvalues be $-m_1,\dots,-m_k < 0$ ($k \ge 1$). Because $\Tr A = 0$ and $A \neq 0$, we have $\sum_{i=1}^r p_i = \sum_{j=1}^k m_j =: S > 0$. By scale invariance of $s(G)$, normalize $S = 1$. Define
+\[
+  u := \sum_{j=1}^k m_j^2, \qquad v := \sum_{i=1}^r p_i^2, \qquad M_3 := \sum_{j=1}^k m_j^3, \qquad P_3 := \sum_{i=1}^r p_i^3.
+\]
+Then $\Tr(A^2) = u + v$, $-\Tr(A^3) = M_3 - P_3$, and four elementary inequalities hold:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item $0 < u \le (\sum_{j=1}^k m_j)^2 = 1$ and $M_3 = \sum_{j=1}^k m_j^3 \le (\max_j m_j) \sum_{j=1}^k m_j^2 \le u^{1/2}\cdot u = u^{3/2}$;
+  \item $\frac{1}{d} \le \frac{1}{r} = \frac{1}{r}(\sum_{i=1}^r p_i)^2 \le \sum_{i=1}^r p_i^2 = v \le (\sum_{i=1}^r p_i)^2 = 1$ (Cauchy--Schwarz);
+  \item $P_3 = (\sum_{i=1}^r p_i^3)(\sum_{i=1}^r p_i) \ge (\sum_{i=1}^r p_i^2)^2 = v^2$ (Cauchy--Schwarz).
+\end{enumerate}
+
+\textbf{Step 3 (Exact two-line maximization).} Since $0 < u \le 1$ and $v > 0$, we have $\frac{u}{u+v} \le \frac{1}{1+v}$ and $\frac{1}{u+v} \ge \frac{1}{1+v}$. Therefore
+\begin{equation}\label{eq:skew-chain}
+  \frac{-\Tr(A^3)}{(\Tr A^2)^{3/2}}
+  = \frac{M_3 - P_3}{(u+v)^{3/2}}
+  \le \left(\frac{u}{u+v}\right)^{3/2} - \frac{v^2}{(u+v)^{3/2}}
+  \le \frac{1 - v^2}{(1+v)^{3/2}}
+  = \frac{1 - v}{\sqrt{1+v}}.
+\end{equation}
+Since $v \in [1/d, 1]$, we have $1 - v \ge 0$ and the identity
+\[
+  (d-1)^2(1+v) - (1-v)^2 d(d+1) = (dv - 1)\big((3d - 1) - (d+1)v\big) \ge 0
+\]
+(as $dv - 1 \ge 0$ and $(3d-1) - (d+1)v \ge (3d-1) - (d+1) = 2(d-1) \ge 0$), whence
+\[
+  \frac{1 - v}{\sqrt{1+v}} \le \frac{1 - 1/d}{\sqrt{1 + 1/d}} = \frac{d-1}{\sqrt{d(d+1)}}.
+\]
+Multiplying by $-\sqrt{8}$ yields~\eqref{eq:sharp-skew}.
+
+\textbf{Step 4 (Equality at the regular $d$-simplex).} For $G_{\Delta_d} = \frac{1}{d}\big(I_{d+1} - \frac{1}{d+1}J_{d+1}\big)$, the zero-diagonal part $A_{\Delta_d} = -\frac{1}{d(d+1)}(J_{d+1} - I_{d+1})$ has eigenvalues $+\frac{1}{d(d+1)}$ (multiplicity $d$, so $p_1=\dots=p_d=1/d$ after rescaling) and $-\frac{1}{d+1}$ (multiplicity $1$, so $m_1 = 1$), attaining equality in every step above.
+\end{proof}
+
+\section{Fourth-Moment Kurtosis Ceiling and Universal Polynomial Minorants}\label{sec:moments}
+
+\subsection{Exact Fourth-Moment Identity and Sharp Kurtosis}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main4}(a)]
+Write $X = 2 \sum_{e=\{i,j\}} A_e \eps_i \eps_j$, summing over unordered edges $e \in \binom{[n]}{2}$. Expanding $\E[X^4] = 16 \sum_{e_1,e_2,e_3,e_4} A_{e_1}A_{e_2}A_{e_3}A_{e_4} \E[\prod_{t=1}^4 \eps_{e_t}]$, a $4$-tuple of edges has expectation $1$ if every vertex has even degree in the multigraph $\{e_1,e_2,e_3,e_4\}$, and $0$ otherwise. Only three topologies occur:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Single edge of multiplicity $4$} ($e_1=e_2=e_3=e_4$): contributes $16 \sum_{i<j} A_{ij}^4 = 8 \sum_{i,j} A_{ij}^4$.
+  \item \emph{Two distinct edges each of multiplicity $2$}: each unordered pair $\{e, f\}$ ($e \neq f$) gives $\binom{4}{2} = 6$ ordered $4$-tuples, contributing
+  \[
+    16 \cdot 3 \sum_{e \neq f} A_e^2 A_f^2 = 48\!\left(\Big(\sum_e A_e^2\Big)^2 - \sum_e A_e^4\right) = 12(\Tr A^2)^2 - 24\sum_{i,j} A_{ij}^4,
+  \]
+  since $\sum_e A_e^2 = \frac{1}{2}\Tr(A^2)$ and $\sum_e A_e^4 = \frac{1}{2}\sum_{i,j} A_{ij}^4$.
+  \item \emph{Simple $4$-cycle $C_4$}: each unordered $4$-cycle gives $4! = 24$ ordered $4$-tuples, contributing $384 \sum_{C_4} A_{ij}A_{jk}A_{k\ell}A_{\ell i}$. On the other hand, expanding $\Tr(A^4) = \sum_{i,j,k,\ell} A_{ij}A_{jk}A_{k\ell}A_{\ell i}$ (where $A_{ii}=0$ enforces $i \neq j, j \neq k, k \neq \ell, \ell \neq i$) decomposes closed $4$-walks into: back-and-forth ($i=k, j=\ell$: $\sum_{i,j} A_{ij}^4$), two-stars centered at $i$ ($i=k, j\neq \ell$: $\sum_i r_i^2 - \sum_{i,j} A_{ij}^4$, where $r_i := \sum_j A_{ij}^2$), two-stars centered at $j$ ($i\neq k, j=\ell$: identical), and simple $4$-cycles ($8$ closed walks per unordered $C_4$). Hence
+  \[
+    8 \sum_{C_4} A_{ij}A_{jk}A_{k\ell}A_{\ell i} = \Tr(A^4) - 2\sum_{i=1}^n r_i^2 + \sum_{i,j=1}^n A_{ij}^4.
+  \]
+  Multiplying by $48$ ($= 384/8$) gives $48\Tr(A^4) - 96\sum_i r_i^2 + 48\sum_{i,j} A_{ij}^4$.
+\end{enumerate}
+Summing the three terms yields~\eqref{eq:exact-m4} ($8 - 24 + 48 = 32$).
+
+For~\eqref{eq:kurtosis-spec}, every row $i$ satisfies $\sum_j A_{ij}^4 \le (\sum_j A_{ij}^2)^2 = r_i^2$, so
+\[
+  -96\sum_{i=1}^n r_i^2 + 32\sum_{i,j=1}^n A_{ij}^4 \le -64\sum_{i=1}^n r_i^2 < 0
+\]
+for every non-zero $A \in \mathcal{Z}_n$. Dividing~\eqref{eq:exact-m4} by $(\E[X^2])^2 = 4(\Tr A^2)^2$ therefore yields
+\begin{equation}\label{eq:kurt-tr4}
+  \kappa(X) < 3 + 12\,\frac{\Tr(A^4)}{(\Tr A^2)^2}.
+\end{equation}
+Let the eigenvalues of $A/\|A\|_F$ be $\mu_1,\dots,\mu_n$ with $\sum_{i=1}^n \mu_i^2 = 1$ and $\max_i |\mu_i| = |\mu_1| = \lambda_1$. Then $\sum_{i=2}^n \mu_i^2 = 1 - \lambda_1^2$, so $\sum_{i=2}^n \mu_i^4 \le \min\big(\lambda_1^2(1-\lambda_1^2),\, (1-\lambda_1^2)^2\big)$, establishing~\eqref{eq:kurtosis-spec}. Finally, for $A_n = J_n - I_n$, $X_{A_n} = (\sum_{i=1}^n \eps_i)^2 - n$, so $X_{A_n}/\sqrt{2n(n-1)} \xrightarrow{d} (\chi_1^2 - 1)/\sqrt{2}$, whose kurtosis is $\E[(\chi_1^2 - 1)^4]/4 = 60/4 = 15$.
+\end{proof}
+
+\subsection{Calculus-Free Quartic and Cubic Polynomial Minorants}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main4}(b)]
+For arbitrary parameters $a > 0$ and $b > 0$, define the quartic polynomial
+\begin{equation}\label{eq:fab}
+  f_{a,b}(y) := y(y+a)^2(q - p y), \qquad p := \frac{3b+a}{b^2(a+b)^3} > 0, \quad q := \frac{2(2b+a)}{b(a+b)^3} > 0.
+\end{equation}
+We verify $f_{a,b}(y) \le \ind_{y \ge 0}$ for every $y \in \R$ without calculus:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item For $y \le 0$: $(y+a)^2 \ge 0$ and $q - py \ge q > 0$, hence $f_{a,b}(y) \le 0$.
+  \item For $y \ge 0$: clearing the denominator $D_0 := b^2(a+b)^3$ and comparing monomial coefficients of $y^0,\dots,y^4$ directly verifies the exact polynomial identity
+  \begin{equation}\label{eq:1-minus-f}
+    1 - f_{a,b}(y) = (y - b)^2\big(p y^2 + r_1 y + r_0\big),
+    \qquad r_1 := \frac{2(b^2 + 3ab + a^2)}{D_0} > 0, \quad r_0 := \frac{1}{b^2} > 0.
+  \end{equation}
+  Indeed, multiplying out $D_0(y-b)^2(py^2 + r_1 y + r_0)$ gives coefficients $(3b+a)$ at $y^4$, $2(b^2+3ab+a^2) - 2b(3b+a) = -(4b^2 - 4ab - 2a^2) = -D_0(q - 2ap)$ at $y^3$, $(a+b)^3 - 4b(b^2+3ab+a^2) + b^2(3b+a) = -(8ab^2 + 4a^2 b - 3a^2 b - a^3) = -D_0(2aq - a^2 p)$ at $y^2$, $2b^2(b^2+3ab+a^2) - 2b(a+b)^3 = -2a^2 b(2b+a) = -D_0 a^2 q$ at $y^1$, and $D_0$ at $y^0$, matching $D_0(1 - f_{a,b}(y))$ identically. Since $p, r_1, r_0 > 0$, we have $1 - f_{a,b}(y) \ge 0$ for all $y \ge 0$.
+\end{itemize}
+Expanding $f_{a,b}(y) = c_1 y + c_2 y^2 + c_3 y^3 + c_4 y^4$ gives
+\begin{equation}\label{eq:fab-coeffs}
+  c_2 = 2aq - a^2 p, \qquad c_3 = q - 2ap = \frac{4b^2 - 4ab - 2a^2}{b^2(a+b)^3}, \qquad c_4 = -p.
+\end{equation}
+Taking expectations for any random variable $Y$ with $\E[Y]=0$, $\E[Y^2]=1$, $\E[Y^3]=s$, $\E[Y^4]=\kappa$ yields
+\begin{equation}\label{eq:E-fab}
+  \P(Y \ge 0) \ge \E[f_{a,b}(Y)] = c_2 + c_3 s + c_4 \kappa.
+\end{equation}
+Since $\kappa \ge s^2 + 1$ (by Cauchy--Schwarz on $(1, Y, Y^2)$), $D := 4\kappa - 3s^2 = 4(\kappa - s^2) + s^2 \ge 4 > 0$. Setting $a := \frac{\sqrt{D} - s}{2} > 0$ and $b := \frac{\sqrt{D} + s}{2} > 0$ satisfies $b - a = s$ and $a^2 - ab + b^2 = \kappa$, whence direct substitution into~\eqref{eq:E-fab} gives
+\[
+  c_2 + c_3(b-a) + c_4(a^2 - ab + b^2) = \frac{1}{b(a+b)} = \frac{2}{D + s\sqrt{D}} = B(s, \kappa).
+\]
+To prove the second inequality $B(s, \kappa) \ge \frac{2\sqrt{3}-3}{\kappa}$ in~\eqref{eq:B-closed} explicitly, set $\alpha := \frac{2}{\sqrt{3}} - 1 > 0$, which satisfies $3\alpha^2 + 6\alpha - 1 = 0$ and $4 + 2\alpha = \frac{2(3 + 2\sqrt{3})}{3} = \frac{2}{2\sqrt{3}-3}$. By AM--GM,
+\[
+  s\sqrt{4\kappa - 3s^2} \le \frac{\alpha}{2}(4\kappa - 3s^2) + \frac{1}{2\alpha}s^2,
+\]
+so adding $4\kappa - 3s^2$ to both sides eliminates $s^2$ identically:
+\[
+  4\kappa - 3s^2 + s\sqrt{4\kappa - 3s^2}
+  \le (4 + 2\alpha)\kappa + \frac{1 - 6\alpha - 3\alpha^2}{2\alpha}\,s^2
+  = \frac{2}{2\sqrt{3} - 3}\,\kappa.
+\]
+Inverting both sides yields $B(s, \kappa) \ge \frac{2\sqrt{3}-3}{\kappa}$ for all $(s, \kappa)$ with $4\kappa - 3s^2 > 0$. (Equivalently, setting $b = \frac{1+\sqrt{3}}{2}a$ and $a = \sqrt{2\kappa/3}$ in~\eqref{eq:fab-coeffs} makes $c_3 = 0$ identically and gives $c_2 + c_4 \kappa = \frac{2\sqrt{3}-3}{\kappa}$ directly without reference to $s$.)
+\end{proof}
+
+\subsection{Unconditional Hilbert-Space and All-Dimension Rank-\texorpdfstring{$d$}{d} Lower Bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main4}(c)]
+\textbf{1. Hilbert-space bound.} For any non-zero $A \in \mathcal{Z}_n$, the standardized variable $Y := -X_A / \sqrt{\E[X_A^2]}$ has $\E[Y]=0$, $\E[Y^2]=1$, and $\E[Y^4] = \kappa(X_A) < 15$ by~\eqref{eq:kurtosis-spec}. Applying~\eqref{eq:B-closed} gives
+\[
+  \P(X_A \le 0) = \P(Y \ge 0) > \frac{2\sqrt{3}-3}{15} \approx 0.0309401.
+\]
+
+\smallskip
+\noindent\textbf{2. All-dimension rank-$d$ bound~\eqref{eq:all-d-law}.} Let $d \ge 2$ be any integer, let $G \succeq 0$ have $\rank(G) \le d$ and be non-diagonal, and let $A = G - \diag(G) \in \mathcal{Z}_n \setminus \{0\}$. Adopting the normalized eigenvalue notation $u = \sum m_j^2 \in (0, 1]$ and $v = \sum p_i^2 \in [1/d, 1]$ from the proof of Theorem~\ref{thm:main3}, set $t := u / v \in (0, d]$ and $Y := -X_A/\sqrt{\E[X_A^2]}$. Since $\sum m_j^4 \le u^2$ and $\sum p_i^4 \le v^2$,~\eqref{eq:kurt-tr4} gives
+\begin{equation}\label{eq:k-of-t}
+  \kappa(Y) \le 3 + 12\,\frac{u^2 + v^2}{(u+v)^2} = 3 + 12\,\frac{1 + t^2}{(1 + t)^2} =: \kappa_{\mathrm{up}}(t),
+\end{equation}
+while~\eqref{eq:skew-chain} together with $v \ge 1/d$ gives
+\begin{equation}\label{eq:s-of-t}
+  s(Y) = \sqrt{8}\,\frac{M_3 - P_3}{(u+v)^{3/2}} \le \sqrt{8}\,\frac{u^{3/2} - v^2}{(u+v)^{3/2}} = \sqrt{8}\,\frac{t^{3/2} - \sqrt{v}}{(1+t)^{3/2}} \le \sqrt{8}\,\frac{t^{3/2} - d^{-1/2}}{(1+t)^{3/2}} =: S_d(t).
+\end{equation}
+Notice that $\kappa_{\mathrm{up}}(t) = 15 - \frac{24t}{(1+t)^2}$ is strictly decreasing on $[0, 1]$ and symmetric under $t \mapsto 1/t$, while $S_d'(t) = \frac{3\sqrt{2}\,(\sqrt{t} + d^{-1/2})}{(1+t)^{5/2}} > 0$, so $S_d(t)$ is strictly increasing on $[0, \infty)$. Moreover, $L_d = \frac{(d+1)^2(2\sqrt{3}-3)}{15d^2+6d+15}$ is strictly decreasing in $d \ge 2$ (as $\kappa_d := \frac{15d^2+6d+15}{(d+1)^2} = \kappa_{\mathrm{up}}(1/d)$ is strictly increasing in $d \ge 1$).
+
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Case 1 ($t \in [1/d, d]$, all $d \ge 2$):} By symmetry and monotonicity of $\kappa_{\mathrm{up}}$, $\kappa(Y) \le \kappa_{\mathrm{up}}(1/d) = \frac{15d^2 + 6d + 15}{(d+1)^2}$. Applying the skewness-free bound~\eqref{eq:B-closed} immediately gives
+  \[
+    \P(X_A \le 0) \ge \frac{2\sqrt{3}-3}{\kappa_{\mathrm{up}}(1/d)} = \frac{(d+1)^2(2\sqrt{3}-3)}{15 d^2 + 6 d + 15} = L_d.
+  \]
+  \item \emph{Case 2 ($t \in (0, 1/d]$):} Here $\kappa(Y) < 15$ and $s(Y) \le S_d(1/d) = -\sqrt{8}\,\frac{d-1}{(d+1)^{3/2}} < 0$. Note that $g(d) := \frac{d-1}{(d+1)^{3/2}}$ satisfies $g'(d) = \frac{5-d}{2(d+1)^{5/2}} < 0$ for all $d > 5$, so $S_d(1/d)$ is strictly increasing for $d \ge 5$.
+  \begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt]
+    \item \emph{All $d \ge 21$:} Since $s(Y) \le 0$ and $\kappa(Y) < 15$, applying~\eqref{eq:B-closed} directly gives $\P(Y \ge 0) \ge B(0, 15) = 1/30$. By exact integer squaring, $12(30\cdot 22^2)^2 < (90\cdot 22^2 + 15\cdot 21^2 + 6\cdot 21 + 15)^2$, i.e., $1/30 > L_{21} \ge L_d$ for every $d \ge 21$.
+    \item \emph{All $d \in \{9,\dots,20\}$:} Since $S_d(1/d) \le S_{20}(1/20) = -19\sqrt{8}/21^{3/2} < -11/20$ (checked by $11^2 \cdot 21^3 = 1{,}120{,}581 < 1{,}155{,}200 = 8\cdot 19^2 \cdot 20^2$) and $\kappa(Y) < 15$, the single quartic minorant $(a, b) = (4, 7/2)$ in~\eqref{eq:E-fab} (which has $c_3 < 0$) yields $\P(Y \ge 0) \ge 0.036368 > 0.036146 > L_9 \ge L_d$.
+    \item \emph{$d \in \{7, 8\}$:} Similarly $S_d(1/d) \le S_8(1/8) = -7\sqrt{8}/27 < -73/100$ (checked by $73^2 \cdot 9^3 = 3{,}884{,}841 < 3{,}920{,}000 = 8\cdot 7^2 \cdot 100^2$) and $\kappa(Y) < 15$; the single minorant $(a, b) = (17/4, 7/2)$ yields $\P(Y \ge 0) \ge 0.037835 > 0.037504 > L_7 \ge L_d$.
+    \item \emph{$d \in \{2, 3, 4, 5, 6\}$:} Partitioning $(0, 1/d]$ into at most four subintervals $[t_0, t_1]$ where $\kappa(Y) \le \kappa_{\mathrm{up}}(t_0)$ and $s(Y) \le S_d(t_1) \le -r$, Table~\ref{tab:p2-certs} lists explicit quarter-integer minorants $(a, b)$ with $c_3(a,b) < 0$ whose exact rational lower bounds strictly exceed $L_d$ on every subinterval.
+  \end{enumerate}
+\end{itemize}
+This completes the proof of~\eqref{eq:all-d-law} for every integer $d \ge 2$. (Additionally, for $d=2$, the single symmetric minorant $a=b=3$ with no interval split yields $p_2 \ge 1/27$.)
+
+\begin{table}[htbp]
+\centering\small
+\caption{Complete exact rational certificates for Case~2 ($t \in (0, 1/d]$) of Theorem~\ref{thm:main4}(c) for $d \in \{2, 3, 4, 5, 6\}$. On every row $c_3(a,b) < 0$, and every radical bracket and rational inequality is verified in pure integer arithmetic in \texttt{VectorTomaszewski.lean} and \texttt{verify\_zero\_float.py}.}\label{tab:p2-certs}
+\smallskip
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$d$ & $L_d < L_{\mathrm{hi}}$ & Interval $[t_0, t_1]$ & $\kappa_{\mathrm{up}}(t_0)$ & $S_d(t_1) \le -r$ & $(a, b)$ & Certified LB \\
+\midrule
+\multirow{4}{*}{$2$} & \multirow{4}{*}{$0.048011$} & $[0, 1/8]$ & $15$ & $-157/100$ & $(9/2, 11/4)$ & $0.048360$ \\
+ & & $[1/8, 1/4]$ & $341/27$ & $-117/100$ & $(4, 11/4)$ & $0.051944$ \\
+ & & $[1/4, 3/8]$ & $279/25$ & $-83/100$ & $(15/4, 11/4)$ & $0.053623$ \\
+ & & $[3/8, 1/2]$ & $1239/121$ & $-54/100$ & $(7/2, 3)$ & $0.054356$ \\
+\midrule
+\multirow{3}{*}{$3$} & \multirow{3}{*}{$0.044201$} & $[0, 1/12]$ & $15$ & $-69/50$ & $(17/4, 3)$ & $0.045259$ \\
+ & & $[1/12, 1/6]$ & $2247/169$ & $-57/50$ & $(4, 3)$ & $0.048369$ \\
+ & & $[1/6, 1/3]$ & $591/49$ & $-7/10$ & $(15/4, 3)$ & $0.047566$ \\
+\midrule
+\multirow{3}{*}{$4$} & \multirow{3}{*}{$0.041587$} & $[0, 1/16]$ & $15$ & $-31/25$ & $(17/4, 3)$ & $0.043172$ \\
+ & & $[1/16, 1/8]$ & $3951/289$ & $-107/100$ & $(4, 3)$ & $0.045790$ \\
+ & & $[1/8, 1/4]$ & $341/27$ & $-3/4$ & $(15/4, 3)$ & $0.045619$ \\
+\midrule
+\multirow{2}{*}{$5$} & \multirow{2}{*}{$0.039781$} & $[0, 1/10]$ & $15$ & $-101/100$ & $(17/4, 13/4)$ & $0.040547$ \\
+ & & $[1/10, 1/5]$ & $1575/121$ & $-19/25$ & $(4, 13/4)$ & $0.044409$ \\
+\midrule
+\multirow{2}{*}{$6$} & \multirow{2}{*}{$0.038479$} & $[0, 1/12]$ & $15$ & $-24/25$ & $(17/4, 13/4)$ & $0.039996$ \\
+ & & $[1/12, 1/6]$ & $2247/169$ & $-19/25$ & $(4, 13/4)$ & $0.043455$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\smallskip
+\noindent\textbf{3. Half-line cubic minorant.} For any $q \ge 0$ and $\alpha \in [0, 4]$, $f_\alpha(q) := (1-q)(1-\alpha q)^2$ is clearly non-positive for $q > 1$, while for $q \ge 0$ the exact sum-of-squares identity
+\[
+  4\big(1 - f_\alpha(q)\big) = q\Big((2\alpha q - 2 - \alpha)^2 + \alpha(4 - \alpha)\Big) \ge 0
+\]
+proves $f_\alpha(q) \le \ind_{q \le 1}$. Writing $Q = 1 + X \ge 0$ with $\E[X] = 0$, expanding $f_\alpha(1+X) = -X\big((1-\alpha) - \alpha X\big)^2$ and taking expectations gives
+\[
+  \P(Q \le 1) \ge \E[f_\alpha(Q)] = 2\alpha(1-\alpha)\E[X^2] - \alpha^2\E[X^3].
+\]
+For the equilateral triangle $\Delta_2$, $Q \in \{0\;(\tfrac{1}{4}),\; \tfrac{4}{3}\;(\tfrac{3}{4})\}$ has $\E[X^2] = 1/3$ and $\E[X^3] = -2/9$; at $\alpha = 3/4$ the right-hand side equals $2\cdot\frac{3}{4}\cdot\frac{1}{4}\cdot\frac{1}{3} - \frac{9}{16}\cdot(-\frac{2}{9}) = \frac{1}{8} + \frac{1}{8} = \frac{1}{4}$, matching $\P(Q \le 1) = 1/4$ with exact equality.
+\end{proof}
+
+\section{Spectral-Diagonal Self-Gaussianization and Crossover}\label{sec:self-gauss}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main5}]
+Let $A \in \mathcal{Z}_n$ satisfy $\|A\|_F = 1$ with top eigenpair $(\mu_1, u_1)$, $|\mu_1| = \lambda_1$, $\|u_1\|_2 = 1$, and write $A = \mu_1 u_1 u_1^T + R$. Because $R$ is orthogonal to $u_1 u_1^T$ in Frobenius inner product,
+\[
+  \|R\|_F^2 = \|A\|_F^2 - \mu_1^2 = 1 - \lambda_1^2.
+\]
+Moreover, since $A_{ii} = 0$ for every $i$, the diagonal entries of $R$ are completely determined by $u_1$:
+\[
+  R_{ii} = -\mu_1 u_{1,i}^2 \qquad (i = 1,\dots,n).
+\]
+Consequently, $\sum_{i=1}^n R_{ii}^2 = \lambda_1^2 \sum_{i=1}^n u_{1,i}^4 = \lambda_1^2 \rho_4$, and since $\|R\|_F^2 = \sum_{i=1}^n R_{ii}^2 + \sum_{i \neq j} R_{ij}^2$, we obtain both halves of~\eqref{eq:self-gauss}:
+\[
+  \lambda_1^2 \rho_4 \le \|R\|_F^2 = 1 - \lambda_1^2,
+  \qquad
+  \operatorname{Var}(W) = 2\sum_{i \neq j} R_{ij}^2 = 2\big(1 - \lambda_1^2 - \lambda_1^2 \rho_4\big).
+\]
+Furthermore, using $\eps_i^2 = 1$ and $\sum_i u_{1,i}^2 = 1$,
+\[
+  \eps^T A \eps = \mu_1 (u_1^T \eps)^2 + \sum_{i=1}^n R_{ii} + \sum_{i \neq j} R_{ij}\eps_i\eps_j = \mu_1\big((u_1^T \eps)^2 - 1\big) + W.
+\]
+
+Now fix the crossover threshold $\lambda_* := 99/100 = 0.99$ and parameter $t := 31/50 = 0.62$ (chosen so $\sqrt{(1+t)/2} = 9/10$ exactly). By symmetry $A \leftrightarrow -A$, it suffices to assume $\mu_1 = +\lambda_1 > 0$ and prove both $\P(\eps^T A \eps \ge 0) \ge 0.031936$ and $\P(\eps^T A \eps \le 0) \ge 0.031936$.
+
+\smallskip
+\noindent\textbf{Regime 2 ($\lambda_1 \le 0.99$).} For $x := \lambda_1^2 \in (0, 0.99^2]$, the function $h(x) := x^2 + \min\big(x(1-x), (1-x)^2\big)$ equals $x \le 1/2$ on $(0, 1/2]$ and $x^2 + (1-x)^2$ (strictly increasing) on $[1/2, 1]$. Hence $h(\lambda_1^2) \le 0.99^4 + (1 - 0.99^2)^2 = \frac{96099202}{10^8}$ and $\kappa(X) < \frac{1453190424}{10^8}$. By~\eqref{eq:kurtosis-spec} and~\eqref{eq:B-closed}, both tails satisfy
+\[
+  \min\big(\P(\eps^T A \eps \le 0),\, \P(\eps^T A \eps \ge 0)\big)
+  > \frac{2\sqrt{3} - 3}{1453190424 / 10^8} > \frac{31936}{10^6} = 0.031936,
+\]
+where the final strict inequality is certified in exact integer arithmetic by squaring:
+\[
+  \big(3 + 0.031936 \cdot 14.53190424\big)^2 = (3.46409089380864)^2 \approx 11.9999257 < 12
+\]
+(verified without rounding in \texttt{regime2\_endpoint\_rational} in \texttt{VectorTomaszewski.lean}).
+
+\smallskip
+\noindent\textbf{Regime 1 ($\lambda_1 > 0.99$).} Set $S := u_1^T \eps = \sum_{i=1}^n u_{1,i}\eps_i$, a sum of independent mean-zero random variables with $\sum_{i=1}^n \E[(u_{1,i}\eps_i)^2] = 1$ and third absolute moment sum
+\[
+  \sum_{i=1}^n \E[|u_{1,i}\eps_i|^3] = \sum_{i=1}^n |u_{1,i}|^3 \le \left(\sum_{i=1}^n u_{1,i}^2\right)^{1/2}\left(\sum_{i=1}^n u_{1,i}^4\right)^{1/2} = \sqrt{\rho_4}
+\]
+by Cauchy--Schwarz. By Shevtsova's non-i.i.d.\ Berry--Esseen theorem~\cite{Shevtsova2010} with constant $C_{\mathrm{BE}} = 0.56$, $\sup_{x \in \R} |\P(S \le x) - \Phi(x)| \le C_{\mathrm{BE}} \sqrt{\rho_4}$. Since $S$ is symmetric around $0$ and $\Phi$ is continuous, for any $x > 0$,
+\[
+  \P(|S| \ge x) = 2\P(S \ge x) \ge 2\big(1 - \Phi(x) - C_{\mathrm{BE}}\sqrt{\rho_4}\big) = \operatorname{erfc}\!\left(\frac{x}{\sqrt{2}}\right) - 2 C_{\mathrm{BE}}\sqrt{\rho_4}.
+\]
+For the upper tail $\eps^T A \eps = \lambda_1(S^2 - 1) + W \ge 0$, the event $\{|S| \ge \sqrt{1+t}\} \cap \{|W| \le \lambda_1 t\}$ implies $\eps^T A \eps \ge 0$, so by the union bound and Chebyshev's inequality,
+\[
+  \P(\eps^T A \eps \ge 0)
+  \ge \operatorname{erfc}\!\left(\sqrt{\frac{1+t}{2}}\right) - 2 C_{\mathrm{BE}}\sqrt{\rho_4} - \frac{\operatorname{Var}(W)}{\lambda_1^2 t^2}.
+\]
+Now substitute $\operatorname{Var}(W) = 2(1 - \lambda_1^2 - \lambda_1^2 \rho_4)$ from~\eqref{eq:self-gauss} and apply AM--GM:
+\[
+  2 C_{\mathrm{BE}}\sqrt{\rho_4} \le \frac{2}{t^2}\,\rho_4 + \frac{C_{\mathrm{BE}}^2 t^2}{2}.
+\]
+The $\frac{2}{t^2}\rho_4$ terms \emph{cancel identically}, eliminating $\rho_4$ completely:
+\[
+  \P(\eps^T A \eps \ge 0)
+  \ge \operatorname{erfc}\!\left(\sqrt{\frac{1+t}{2}}\right) - \frac{C_{\mathrm{BE}}^2 t^2}{2} - \frac{2(1-\lambda_1^2)}{\lambda_1^2 t^2}.
+\]
+Evaluating at $t = 0.62$ ($\sqrt{(1+t)/2} = 0.9$), $C_{\mathrm{BE}} = 0.56$, and $\lambda_1 > 0.99$ gives
+\begin{align*}
+  \P(\eps^T A \eps \ge 0)
+  &\ge \operatorname{erfc}(0.9) - \frac{0.56^2 \cdot 0.62^2}{2} - \frac{2(1 - 0.99^2)}{0.99^2 \cdot 0.62^2} \\
+  &> 0.203091 - 0.060275 - 0.105641 = 0.037175 > 0.031936.
+\end{align*}
+Finally, for the lower tail $\eps^T A \eps \le 0$ when $\mu_1 = +\lambda_1$, the event $\{|S| \le \sqrt{1-t}\} \cap \{|W| \le \lambda_1 t\}$ implies $\eps^T A \eps \le 0$. Since $\P(|S| \le x) \ge \operatorname{erf}(x/\sqrt{2}) - 2 C_{\mathrm{BE}}\sqrt{\rho_4}$ and $\operatorname{erf}(\sqrt{0.19}) \approx 0.4622 > 0.2031 = \operatorname{erfc}(0.9)$, the identical cancellation yields $\P(\eps^T A \eps \le 0) > 0.296 > 0.031936$.
+\end{proof}
+
+Figure~\ref{fig:moments} displays both the global $(s_Y, \kappa)$ moment geometry with rank-$d$ skewness barriers and the self-Gaussianization crossover of Theorem~\ref{thm:main5}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_moment_crossover.pdf}
+  \caption{(a) Exact moment geometry of Rademacher quadratic chaos in the $(s_Y, \kappa)$ plane: contours of the exact quartic bound $B(s_Y, \kappa)$, the sharp kurtosis ceiling $\kappa \le 15$, the exact rank-$d$ skewness barriers $s_Y \le \sqrt{8}\frac{d-1}{\sqrt{d(d+1)}}$, and extremal points $\Delta_2$, $A_5$, and $\chi_1^2 - 1$. (b) Self-Gaussianization crossover with Shevtsova's non-i.i.d.\ constant $C_{\mathrm{BE}} = 0.56$, showing the closed-form AM--GM cancellation bound lifting $0.03094$ to $0.031936$ at $\lambda_* = 0.99$.}
+  \label{fig:moments}
+\end{figure}
+
+\section{Computational Landscape, Formal Verification, and Open Conjectures}\label{sec:landscape}
+
+\subsection{Machine-Checked Two-Layer Verification}
+
+To ensure zero arithmetic or combinatorial oversight, every exact identity and certificate in Theorems~\ref{thm:main1}--\ref{thm:main5} has been independently verified in two complementary layers:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Standalone Pure-\texttt{Init} Lean~4.36.0 Formalization} (\texttt{VectorTomaszewski.lean}). Thirty-one theorems compile cleanly under \texttt{-DwarningAsError=true} with zero external dependencies (pure \texttt{Init}), zero \texttt{sorryAx}, zero \texttt{ofReduceBool} (\texttt{native\_decide}), and zero \texttt{trustCompiler}. To clarify scope precisely: because pure \texttt{Init} has no real-analysis library, Lean formalizes all finite, combinatorial, polynomial, and cleared-denominator integer statements directly over \texttt{Int} and \texttt{Fin n}---specifically, general-$n$ shift-invariance and orthogonal-complement duality, the exact $3/16$ distributions and rank-$4$/rank-$2$ PSD factorizations of $G_5^+$ and $G_5^-$, the $n=4$ and $n=6$ strength-$2$ orthogonal array balance across all $60$ simplex $8$-flats for arbitrary zero-diagonal integer matrices, the exact incidence $N(z) \in \{0,3,6,3,0\}$ and parity contradiction of Theorem~\ref{thm:main2}, the explicit $n=7$ hitting-set witness $H_8$ across all $240$ simplex $8$-flats, the cleared-denominator algebraic core of Theorem~\ref{thm:main3}, the polynomial factorizations of the quartic and cubic minorants, the kurtosis algebra $\kappa \le 15$, all rational certificates for $d \in \{2,\dots,6\}$, $d \in \{7,8\}$, $d \in \{9,\dots,20\}$, and $d \ge 21$ in Theorem~\ref{thm:main4}(c), the Regime~2 rational endpoint $0.031936$, and the exact diagonal identity~\eqref{eq:self-gauss}. The continuous real-analytic steps (real spectral theorem and Shevtsova's Berry--Esseen theorem in Regime~1 of Theorem~\ref{thm:main5}) are proved by hand in Sections~\ref{sec:skewness}--\ref{sec:self-gauss}.
+  \item \textbf{AST-Audited Zero-Float Exact Rational Suite (\texttt{verify\_zero\_float.py}).} A pure-stdlib \texttt{fractions.Fraction} suite audited by Python's \texttt{ast} module to contain zero floating-point literals, zero \texttt{float} casts, and zero numerical imports (\texttt{pytest}: $6/6$ passed). Beyond re-checking every algebraic certificate and all-$d$ rational bracket, it exhaustively cross-checks all $\binom{31}{4} = 31{,}465$ five-subsets of $\F_2^5$ containing $0$ against the $60$ simplex $8$-flats, verifies the explicit $n=7$ witness $H_8$, and verifies the exact fourth-moment identity~\eqref{eq:exact-m4} on asymmetric integer matrices for $n \in \{3, 4, 5, 6\}$.
+\end{enumerate}
+
+\subsection{Adversarial Optimization Landscape and Open Conjectures}
+
+Beyond $n \le 6$, we conducted extensive adversarial numerical searches (multi-start smoothed surrogates and exact Rademacher enumeration) over general matrices $A \in \mathcal{Z}_n$ ($n \le 10$), two-block $S_{k_1}\times S_{k_2}$-symmetric matrices ($n \le 40$), three-block $S_{k_1}\times S_{k_2}\times S_{k_3}$-symmetric matrices ($n \le 20$), and low-rank PSD families ($\rank(G) \in \{2, 3\}$, $n \le 12$). Across all regimes tested, no configuration fell below $3/16$ in $\mathcal{Z}_n$, and no rank-$2$ or rank-$3$ PSD matrix fell below $1/4$ for $\P(\eps^T G \eps \le \Tr G)$. This empirical evidence, together with our exact small-$n$ resolutions and rank separation, motivates three natural open problems.
+
+\begin{conjecture}[Hilbert-space Tomaszewski / zero-diagonal Rademacher chaos]\label{conj:hilbert}
+\[
+  p_\infty = q_\infty = \frac{3}{16},
+\]
+attained by the $5 \times 5$ matrix $A_5$ in~\eqref{eq:A5} (and its zero-paddings). In particular, $p_\infty(n) = 3/16$ for all $n \ge 5$, starting with the first open case $n = 7$.
+\end{conjecture}
+
+\begin{conjecture}[Planar and 3D vector Tomaszewski constants]\label{conj:planar}
+For lower tails in dimensions $2$ and $3$,
+\[
+  p_2 = p_3 = \frac{1}{4},
+\]
+attained by the equilateral triangle $\Delta_2$, whereas for upper tails $q_d = 3/16$ for all $d \ge 2$ (attained by the planar $5$-vector matrix $G_5^-/10$).
+\end{conjecture}
+
+\begin{conjecture}[Two-step dimensional phase transition]\label{conj:phase}
+The sequence $(p_d)_{d \ge 1}$ undergoes exactly two strict drops---from $p_1 = 1/2$ to $p_2 = p_3 = 1/4$ at $d = 2$, and from $1/4$ to $p_d = 3/16$ at $d = 4$---and remains constant for all $d \ge 4$.
+\end{conjecture}
+
+Bridging the gap between our unconditional lower bounds ($p_2 \ge 0.04801$, $p_\infty = q_\infty \ge 0.031936$) and the conjectured exact values ($1/4$ and $3/16$) appears to require combining higher-moment hypercontractivity or inductive conditioning (analogous to Keller--Klein~\cite{KellerKlein2022} and Hollom--Portier~\cite{HollomPortier2023} in $d=1$) with spectral-diagonal rigidity such as~\eqref{eq:self-gauss}.
+
+\begin{thebibliography}{15}
+
+\bibitem{AvronToledo2011}
+H.~Avron and S.~Toledo,
+\emph{Randomized algorithms for estimating the trace of an implicit symmetric positive semi-definite matrix},
+J.\ ACM \textbf{58} (2011), Art.~8, 17~pp.
+
+\bibitem{BenTalNemirovskiRoos2002}
+A.~Ben-Tal, A.~Nemirovski, and C.~Roos,
+\emph{Robust solutions of uncertain quadratic and conic-quadratic problems},
+SIAM J.\ Optim.\ \textbf{13} (2002), 535--560.
+
+\bibitem{BoppanaHolzman2017}
+R.~B.~Boppana and R.~Holzman,
+\emph{Tomaszewski's problem on randomly signed sums: breaking the $3/8$ barrier},
+Electron.\ J.\ Combin.\ \textbf{24} (2017), \#P3.40.
+
+\bibitem{CortinovisKressner2022}
+A.~Cortinovis and D.~Kressner,
+\emph{On randomized trace estimates for indefinite matrices with an application to determinants},
+Found.\ Comput.\ Math.\ \textbf{22} (2022), 875--903.
+
+\bibitem{deLaPenaGine1999}
+V.~H.~de~la~Pe\~{n}a and E.~Gin\'{e},
+\emph{Decoupling: From Dependence to Independence},
+Springer, New York, 1999.
+
+\bibitem{HeLiZhang2010}
+S.~He, Z.~Li, and S.~Zhang,
+\emph{Approximation algorithms for homogeneous polynomial optimization with quadratic constraints},
+Math.\ Program.\ \textbf{125} (2010), 353--383.
+
+\bibitem{HeLuoNieZhang2008}
+S.~He, Z.-Q.~Luo, J.~Nie, and S.~Zhang,
+\emph{Semidefinite relaxation bounds for indefinite homogeneous quadratic optimization},
+SIAM J.\ Optim.\ \textbf{19} (2008), 503--523.
+
+\bibitem{HitczenkoKwapien1994}
+P.~Hitczenko and S.~Kwapie\'{n},
+\emph{On the Rademacher series},
+in \emph{Probability in Banach Spaces, 9} (Sandjberg, 1993), Progr.\ Probab.\ \textbf{35}, Birkh\"{a}user, 1994, pp.~31--36.
+
+\bibitem{HollomPortier2023}
+L.~Hollom and J.~Portier,
+\emph{Tight lower bounds for anti-concentration of Rademacher sums and Tomaszewski's counterpart problem},
+arXiv:2306.07811 (2023).
+
+\bibitem{HolzmanKleitman1992}
+R.~Holzman and D.~J.~Kleitman,
+\emph{On the product of sign vectors and unit vectors},
+Combinatorica \textbf{12} (1992), 303--316.
+
+\bibitem{Hutchinson1990}
+M.~F.~Hutchinson,
+\emph{A stochastic estimator of the trace of the influence matrix for Laplacian smoothing splines},
+Commun.\ Stat.\ Simul.\ Comput.\ \textbf{19} (1990), 433--450.
+
+\bibitem{KellerKlein2022}
+N.~Keller and O.~Klein,
+\emph{Proof of Tomaszewski's conjecture on randomly signed sums},
+Adv.\ Math.\ \textbf{407} (2022), 108558.
+
+\bibitem{LedouxTalagrand1991}
+M.~Ledoux and M.~Talagrand,
+\emph{Probability in Banach Spaces},
+Ergebnisse der Mathematik und ihrer Grenzgebiete, Vol.~23, Springer, Berlin, 1991.
+
+\bibitem{Oleszkiewicz1996}
+K.~Oleszkiewicz,
+\emph{On the Stein property of Rademacher sequences},
+Probab.\ Math.\ Statist.\ \textbf{16} (1996), 127--130.
+
+\bibitem{RoostaKhorasaniAscher2015}
+F.~Roosta-Khorasani and U.~Ascher,
+\emph{Improved bounds on sample size for implicit matrix trace estimators},
+Found.\ Comput.\ Math.\ \textbf{15} (2015), 1187--1212.
+
+\bibitem{Shevtsova2010}
+I.~G.~Shevtsova,
+\emph{An improvement of convergence rate estimates in the Lyapunov theorem},
+Dokl.\ Math.\ \textbf{82} (2010), 862--864.
+
+\bibitem{Tomaszewski1986}
+B.~Tomaszewski,
+\emph{A geometric representation of functions with positive definite differences},
+in \emph{Probability in Banach Spaces V}, Lecture Notes in Math.\ \textbf{1153}, Springer, 1986.
+
+\end{thebibliography}
+
+\end{document}

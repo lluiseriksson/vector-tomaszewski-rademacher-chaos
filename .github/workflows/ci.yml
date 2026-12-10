@@ -1,0 +1,36 @@
+name: Verify Exact Rational & Lean 4.36.0 Proofs
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  zero-float-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: python3 verify_zero_float.py
+      - run: pytest -v
+
+  lean4-formalization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Compile and axiom-audit VectorTomaszewski.lean
+        run: |
+          lean --version
+          lean -DwarningAsError=true VectorTomaszewski.lean | tee axioms.log
+          if grep -E "sorryAx|ofReduceBool|trustCompiler" axioms.log; then
+            echo "FORBIDDEN AXIOM DETECTED"
+            exit 1
+          fi
